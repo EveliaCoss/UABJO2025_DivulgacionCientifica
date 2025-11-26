@@ -1,0 +1,930 @@
+---
+title: "De los datos a las comunidades:"
+subtitle: "⚔<br/>Prácticas responsables en ciencia abierta"  
+author: "Dra. Evelia Coss"
+date: "26/Nov/2025"
+output:
+  xaringan::moon_reader:
+    css: 
+      - xaringan-themer.css
+      - css/mi-tema.css
+    seal: false
+    self_contained: true
+    nature:
+      highlightStyle: googlecode
+      highlightLines: true
+      countIncrementalSlides: false
+      ratio: 16:9
+      slideNumberFormat: "%current%/%total%"           # Numeracion de paginas en el estilo 12/42 
+
+
+---
+
+```{r setup, include = FALSE}
+# Setup chunk
+# Paquetes a usar
+#options(htmltools.dir.version = FALSE) cambia la forma de incluir código, los colores
+
+library(knitr)
+library(tidyverse)
+library(xaringanExtra)
+library(icons)
+library(fontawesome)
+library(emo)
+library(countdown) # remotes::install_github("gadenbuie/countdown", subdir = "r"), Explicacion de su uso: https://pkg.garrickadenbuie.com/countdown/#5
+library(palmerpenguins)
+
+# set default options
+opts_chunk$set(collapse = TRUE,
+               dpi = 300,
+               warning = FALSE,
+               error = FALSE,
+               comment = "#")
+
+top_icon = function(x) {
+  icons::icon_style(
+    icons::fontawesome(x),
+    position = "fixed", top = 10, right = 10
+  )
+}
+
+knit_engines$set("yaml", "markdown")
+
+# Con la tecla "O" permite ver todas las diapositivas
+xaringanExtra::use_tile_view()
+# Agrega el boton de copiar los códigos de los chunks
+xaringanExtra::use_clipboard()
+
+# Crea paneles impresionantes 
+xaringanExtra::use_panelset()
+
+# Para compartir e incrustar en otro sitio web
+xaringanExtra::use_share_again()
+xaringanExtra::style_share_again(
+  share_buttons = c("twitter", "linkedin")
+)
+
+# Funcionalidades de los chunks, pone un triangulito junto a la línea que se señala
+xaringanExtra::use_extra_styles(
+  hover_code_line = TRUE,         #<<
+  mute_unhighlighted_code = TRUE  #<<
+)
+
+# Agregar web cam
+xaringanExtra::use_webcam()
+
+# barra de progreso
+xaringanExtra::use_progress_bar(color = "#0051BA", location = "top", height = "10px")
+```
+
+```{r xaringan-editable, echo=FALSE}
+# Para tener opciones para hacer editable algun chunk
+xaringanExtra::use_editable(expires = 1)
+# Para hacer que aparezca el lápiz y goma
+xaringanExtra::use_scribble()
+```
+
+```{r xaringan-themer Eve, include=FALSE, warning=FALSE}
+# Establecer colores para el tema
+library(xaringanthemer)
+
+palette <- c(
+ orange        = "#fb5607",
+ pink          = "#ff006e",
+ blue_violet   = "#8338ec",
+ zomp          = "#38A88E",
+ shadow        = "#87826E",
+ blue          = "#1381B0",
+ yellow_orange = "#FF961C"
+  )
+
+#style_xaringan(
+style_duo_accent(
+  background_color = "#FFFFFF", # color del fondo
+  link_color = "#562457", # color de los links
+  text_bold_color = "#0072CE",
+  primary_color = "#01002B", # Color 1
+  secondary_color = "#CB6CE6", # Color 2
+  inverse_background_color = "#00B7FF", # Color de fondo secundario 
+  colors = palette,
+  
+  # Tipos de letra
+  header_font_google = google_font("Barlow Condensed", "600"), #titulo
+  text_font_google   = google_font("Work Sans", "300", "300i"), #texto
+  code_font_google   = google_font("IBM Plex Mono") #codigo
+  #text_font_size = "1.5rem" # Tamano de letra
+)
+
+# https://www.rdocumentation.org/packages/xaringanthemer/versions/0.3.4/topics/style_duo_accent
+```
+
+class: title-slide, middle, center
+background-image: url(figures/Clases_RNASeq_blue_Slide1.png) 
+background-position: 90% 75%, 75% 75%, center
+background-size: 1210px,210px, cover
+
+
+.center-column[
+# `r rmarkdown::metadata$title`
+### `r rmarkdown::metadata$subtitle`
+
+####`r rmarkdown::metadata$author` 
+#### `r rmarkdown::metadata$date`
+]
+
+.left[.footnote[R-Ladies Theme[R-Ladies Theme](https://www.apreshill.com/project/rladies-xaringan/)]]
+
+---
+background-image: url(figures/liigh_unam_logo.png) 
+background-position: 10% 10%
+background-size: 10%
+class: middle, center
+
+
+# Sobre mi
+----
+
+.left-col[
+
+### `r fontawesome::fa("dna", fill = "#181818")` Dra. Evelia Lorena Coss-Navarrete
+
+Investigadora Posdoctoral en el Laboratorio Internacional de Investigación sobre el Genoma Humano [(LIIGH), UNAM](https://twitter.com/LIIGH_UNAM), campus Juriquilla
+
+
+[`r fontawesome::fa("link")` Dra Alejandra Medina-Rivera](https://liigh.unam.mx/profile/dra-alejandra-medina-rivera/)
+
+[`r fontawesome::fa("github")` EveliaCoss.github.io](https://eveliacoss.github.io/)
+
+]
+
+
+.center-col[
+
+
+### `r fontawesome::fa("star", fill = "#181818")` Miembro
+
+- [LupusRGMX](https://twitter.com/LupusRgmx)
+- [Proyecto JAGUAR](https://twitter.com/PJaguarLATAM)
+- [Rladies Morelia](https://www.facebook.com/profile.php?id=100093337606435)
+- [CDSB - México](https://twitter.com/CDSBMexico)
+- [RIABIO](https://twitter.com/RiaBioNet)
+- [The Carpentries](https://carpentries.org/index.html)
+- [ISCB-RSG México](https://rsg-mexico.iscbsc.org/)
+- [ISCB Wikipedia team](https://x.com/iscbwikiteam)
+]
+
+
+.right-col[
+
+### `r fontawesome::fa("circle-nodes", fill = "#181818")` Formación académica
+
+- Doctorado en Biotecnología de Plantas, [Cinvestav, Langebio](https://twitter.com/uga_langebio),  [`r fontawesome::fa("link")` Dra Selene Fernandez-Valverde](https://twitter.com/SelFdz)
+- Maestría en Biotecnología de Plantas, [Cinvestav, Unidad Irapuato](https://twitter.com/CinvestavIra)
+- Ing. en Biotecnología, [UPSIN](https://www.facebook.com/UPSINSINALOA)
+
+]
+
+---
+class: inverse, center, middle
+
+`r fontawesome::fa("gear", height = "3em")`
+# Principios generales en Bioinformática
+
+---
+
+## Bioinformática se conforma de la computación, biológica, matemáticas y estadística
+
+La bioinformática, en relación con la **genética y la genómica, es una subdisciplina científica** que implica el uso de **ciencias informáticas** para *recopilar, almacenar, analizar, diseminar datos biológicos,* como secuencias de DNA, RNA y aminoácidos o anotaciones sobre esas secuencias ([NIH, 2023](https://www.genome.gov/es/genetics-glossary/Bioinformatica)) .
+
+Uno de sus objetivos es: **Aumentar el entendimiento de la salud y la enfermedad, en ciertos casos, se usan para proveer mejor atención médica** ([NIH, 2023](https://www.genome.gov/es/genetics-glossary/Bioinformatica)).
+
+.left[.footnote[.black[
+NIH: National Human Genome Research Institute
+]]]
+
+---
+
+## Un algoritmo nos permite resolver un problema ⭐
+
+Un algoritmo es un método para resolver un problema mediante una serie de pasos **definidos, precisos y finitos.**
+
+- **Definido:** si se sigue dos veces, se obtiene el mismo resultado. Es reproducible.
+- **Preciso:** implica el orden de realización de cada uno de los pasos.
+- **Finito:** Tiene un numero determinado de pasos, implica que tiene un fin.
+
+> Es **independiente del lenguaje de programación:** puedes expresar un algoritmo en *pseudocódigo, diagramas de flujo, o incluso en lenguaje natural*.
+
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/allison-horst-code-kitchen.png")
+```
+
+.left[.footnote[.black[
+Imagen tomada de: [Allison Horst](https://allisonhorst.com/allison-horst) 
+]]]
+
+---
+
+## Para escribir un buen software necesitas:
+
+> Escribir código mantenible (maintainable code), usar control de versiones (version control) y rastreadores de problemas (issue trackers), revisiones de código (code reviews), pruebas unitarias (unit testing) y automatización de tareas (task automation).
+>
+> [Wilson, *et al.* 2014. *PLOS Biology*](https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.1001745)
+
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/what-code-quality-1.jpg")
+```
+.left[.footnote[.black[
+Imagen tomada de: https://devcom.com/tech-blog/code-quality-definition-how-to-improve-code-quality/
+]]]
+
+---
+
+## Pasos para escribir un buen software
+
+.pull-left[
+1. Análisis del problema / Definir el problema
+
+2. Diseño del algoritmo / Diseño del programa
+
+3. Codificación / Escribir el código
+
+4. Compilación y ejecución del programa
+
+5. Verificación / Realizar pruebas
+
+6. Depuración / Detectar los errores y corregirlos
+> Programacion defensiva
+
+7. Documentación
+]
+
+.pull-right[
+
+```{r, echo=FALSE, out.width='80%', fig.align='center'}
+knitr::include_graphics("figures/homersapien.jpg")
+```
+]
+
+---
+
+## Paso 7: Documentación
+
+```{r, echo=FALSE, out.width='80%', fig.align='center'}
+knitr::include_graphics("figures/reproducibility_court.png")
+```
+
+.left[.footnote[.black[
+Imagen tomada de: [Allison Horst](https://allisonhorst.com/allison-horst) 
+]]]
+
+---
+
+## Correcta documentación de nuestro código
+
+.content-box-blue[
+
+- **Título:** (opcional)
+
+- **Autor (author):** Su nombre
+
+- **Dia (date):** Fecha de creación
+
+- **Paquetes** (packages)
+
+- **Directorio de trabajo (Working directory):** En que carpeta se encuentra tu datos y programa.
+
+- **Información descriptiva del programa (Description):** ¿Para qué sirve el programa? Ej: El siguiente programa realiza la suma de dos números enteros a partir de la entrada del usuario y posteriormente la imprime en pantalla.
+
+- **Usage ¿Cómo se utiliza?**
+
+- **Argumentos (Arguments)**
+
+  + Información de entrada (Data Inputs): Ej: Solo números enteros (sin decimales).
+
+  + Información de salida (Outpus): Gráficas, figuras, tablas, etc.
+
+]
+
+---
+
+```{r, echo=FALSE, out.width='40%', fig.align='center'}
+knitr::include_graphics("figures/meme_documentacion.jpg")
+```
+
+---
+
+## Ejercicio en grupo: Lluvia de ideas 🧬
+
+.content-box-blue[
+Tras meses de trabajo y espera, finalmente obtienes los resultados de tu análisis de secuenciación. Emocionadx, decides compartirlos con unx colega que intenta replicar el proceso. Sin embargo, al comparar los resultados, ambos se sorprenden: los resultados que obtuvieron no coinciden.
+
+**¿Qué pudo haber salido mal? ¿Por qué los resultados no fueron reproducibles?**
+]
+
+---
+
+## Preguntas clave para garantizar una documentación robusta y reproducible
+
+1. **Origen y versión de los datos:** 📊 ¿Todos los datos provienen de la misma fuente y corresponden a la misma versión o fecha de descarga?
+
+2. **Versionado de herramientas:** 🚀 ¿Se utilizó la misma versión de cada programa, paquete o entorno en todos los análisis?
+
+3. **Parámetros de ejecución:** 📐 ¿Los programas se ejecutaron con los mismos parámetros, opciones y configuraciones?
+
+4. **Registro y trazabilidad:** 📈 ¿Se documentaron explícitamente estas decisiones en un archivo accesible y versionado?
+
+---
+
+## Puntos claves para buenas prácticas en bioinfo ⭐
+
+1. Escriba **programas para personas, no para computadoras** (Documenta qué hace y por qué). - Se coherente en la nomenclatura, indentación y otros aspectos del estilo.
+
+2. Divide los programas en funciones cortas de un solo propósito. 💻 📚
+
+3. **No repitas tu código.** Crea pasos reproducibles o que se repitan por si solas. ➰
+
+4. Planifique los errores (**Programacion defensiva**) 🚩
+
+5. Optimice el software sólo después de que funcione correctamente. - Si funciona no lo modifiques, simplificalo.
+
+6. Colaborar - Busque siempre bibliotecas de software bien mantenidas que hagan lo que necesita. 👥
+
+
+> Ejemplo de como realizo mis documentos 💜
+> Aqui les dejo el script que les doy a mis alumnos [VisualizacionDatos.R](https://github.com/EveliaCoss/RNAseq_classFEB2024/blob/main/Practica_Dia3/scripts/VisualizacionDatos.R) del curso de [Análisis de datos de RNA-Seq](https://github.com/EveliaCoss/RNAseq_classFEB2024).
+
+---
+class: inverse, center, middle
+
+`r fontawesome::fa("laptop-file", height = "3em")`
+# Ciencia abierta y Reproducibilidad 
+---
+
+##  Desafío
+
+.center[.content-box-purple[
+El **código y los datos** deben encontrarse disponibles.
+]]
+
+```{r, echo=FALSE, out.width='50%', fig.align='center'}
+knitr::include_graphics("figures/operncode.jpg")
+```
+
+.left[.footnote[.black[
+Imagen tomada de: [The Turing Way Community, & Scriberia (2020)](https://zenodo.org/records/4323154)
+]]]
+
+---
+
+## Código
+
+Se refiere a los **scripts, programas o fragmentos de instrucciones escritas en lenguajes de programación** (como Python, R, Bash, entre otros) que permiten *analizar, visualizar y procesar datos biológicos.* 
+
+.pull-left[
+
+Aplicaciones prácticas:
+
+- Filtrar y transformar datos genómicos.
+- Crear figuras científicas reproducibles.
+- Diseñar primers para PCR.
+- Modelar estructuras proteicas.
+- Documentar análisis para enseñanza o publicación.
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='100%', fig.align='center'}
+knitr::include_graphics("figures/map_frosting.png")
+```
+]
+
+.left[.footnote[.black[
+Imagen tomada de: [Allison Horst](https://allisonhorst.com/allison-horst) 
+]]]
+
+---
+
+## Datos en investigación
+
+.pull-left[
+Como científico puedes:
+
+- **Generar datos** mediante experimentos, muestreos o curación.
+- **Analizar datos de terceros** para descubrir nuevo conocimiento, según su nivel de procesamiento:
+  + **Primarios:** Recolectados pero sin procesar (ej. observaciones, notas de campo).
+  + **Procesados:** Digitalizados, transcritos, limpiados y validados.
+  + **Analizados:** Transformados en modelos, gráficos o textos que facilitan conclusiones y decisiones.
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='100%', fig.align='center'}
+knitr::include_graphics("figures/presenting_monster.png")
+```
+]
+
+.left[.footnote[.black[
+Diapositiva proveniente de [Heladia Salgado](https://lcg-cursos.github.io/material/introbioinfo/L2-buenas-practicas.html#22) e información proveniente de [Gestión de datos de investigación](https://biblioguias.cepal.org/gestion-de-datos-de-investigacion/tipos-datos)]]]
+
+---
+
+## `r fontawesome::fa("bookmark", height = "1em", fill="purple")` Reproducibilidad 
+
+**Reproducibilidad computacional** es que otra persona pueda ejecutar el **código que hemos creado y tenga los mismos resultados.**
+
+.pull-left[
+Esto incluye a:
+
+- Científicos de otras instituciones
+- Colaboradores
+- Nosotros mismos
+
+```{r, echo=FALSE, out.width='50%', fig.align='center'}
+knitr::include_graphics("figures/Reproduciblereasearrch.png")
+```
+
+.left[.footnote[.black[
+Diapositiva proveniente de [Miriam Lerma](https://miriamll.github.io/teaching_R_Rmd/Repro#5) e Imagen tomada de: [Kirstie Jane](https://github.com/WhitakerLab/ReproducibleResearch) 
+]]]
+
+]
+
+--
+
+.pull-right[
+```{r, echo=FALSE, out.width='80%', fig.align='center'}
+knitr::include_graphics("figures/meme3.jpeg")
+```
+
+]
+
+---
+
+## Dimensiones de la reproducibilidad
+
+La reproducibilidad tiene varias dimensiones, de acuerdo a:
+
+- si usamos los **mismos datos o datos diferentes**
+- si usamos el **mismo código o lo adaptamos**
+
+.pull-left[
+```{r, echo=FALSE, out.width='120%', fig.align='center'}
+knitr::include_graphics("figures/ReproducibleMatrix.jpg")
+```
+]
+
+.pull-right[
+- **Reproducible:** mismos datos deben dar el mismo resultado.
+- **Replicable:** mismos análisis pero con diferentes datos dan resultados cualitativamente similares.
+- **Robusto:** los mismos datos pero diferente análisis, dan resultados similares.
+- **Generalizable:** diferentes datos y análisis para entender que los resultados no son dependientes de ese set de datos en particular y de ese análisis en particular.
+
+]
+
+.left[.footnote[.black[
+Diapositiva proveniente de [Miriam Lerma](https://miriamll.github.io/teaching_R_Rmd/Repro#6) e imagen tomada de [Showing your working](https://figshare.com/articles/journal_contribution/Showing_your_working_a_how_to_guide_to_reproducible_research/5443201/1?file=9410686) de [Kirstie Jane](https://github.com/WhitakerLab/ReproducibleResearch) ]]]
+
+---
+
+## Principios FAIR
+
+> **Objetivo:** Implementar las **buenas prácticas** para la gestión y administración de datos científicos. 
+
+.pull-left[
+
+Recordemos que:
+El método científico esta sustentado en dos pilares: **reproducibilidad y refutabilidad**.
+
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/FAIRPrinciples.jpg")
+```
+
+Lema: **"Tan abiertos como sea posible, tan cerrados como sea necesario" (abierto por defecto)**
+
+]
+
+.pull-right[
+- Se requiere claridad y transparencia en torno a las condiciones que rigen el acceso y la reutilización.
+- 4 principios principales:
+  + **Findable (Encontrables):** fácilmente localizables mediante identificadores únicos y metadatos claros.
+  + **Accessible (Accesibles):** disponibles para su consulta, incluso si requieren autenticación.
+  + **Interoperable (Interoperables):** compatibles con otros sistemas y lenguajes estándar.
+  + **Reusable (Reutilizables):** descritos con suficiente detalle para ser reutilizados en distintos contextos.
+]
+
+.left[.footnote[.black[
+Información proveniente de [datos.gob.es](https://datos.gob.es/es/noticia/principios-fair-buenas-practicas-para-la-gestion-y-administracion-de-datos-cientificos) [Florecia D´Andrea](https://flor14.github.io/rladies-jujuy/presentacion.html?panelset=compendio&panelset1=bibliograf%25C3%25ADa#7) y [Miriam Lerma](https://miriamll.github.io/teaching_R_Rmd/Repro#7). Imagen proveniente de [The Turing Way Community, & Scriberia. (2020).](https://zenodo.org/records/3695300)]]]
+
+---
+
+## Credibilidad
+
+.pull-left[
+Al hacer nuestro trabajo reproducible.
+Podemos:
+
+- Evitar desastres al permitir detección de errores
+- Escribir más fluido
+- Asegurar la continuidad
+- Mejorar la credibilidad/transparencia
+- Evitar retracciones de artículos
+- Anota todo lo que hiciste:
+  + ¿De dónde descargaste los datos?
+  + ¿Cuáles son las suposiciones acerca de los datos iniciales?
+  + ¿Qué hacia esa función compleja y rebuscada que pensaste era una joya en su momento?
+
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='120%', fig.align='center'}
+knitr::include_graphics("figures/reproducibility_court.png")
+```
+]
+
+.content-box-gray[
+Por ejemplo, evitando casos como: [revistas retiran artículos sobre COVID debido a falta de integridad en los datos](https://www.science.org/content/article/two-elite-medical-journals-retract-coronavirus-papers-over-data-integrity-questions).
+]
+
+.left[.footnote[.black[
+Información proveniente de [Miriam Lerma](https://miriamll.github.io/teaching_R_Rmd/Repro#8) y [Heladia Salgado](https://lcg-cursos.github.io/material/introbioinfo/L2-buenas-practicas.html#44). Imagen tomada de: [Allison Horst](https://allisonhorst.com/allison-horst) ]]]
+
+---
+
+## Código reproducible 🌟
+
+.pull-left[
+### Contenedores ⚡
+
+.pull-left[
+- [Docker](https://docs.docker.com/) 
+- [Singularity](https://docs.sylabs.io/guides/3.5/user-guide/introduction.html)
+- [Apptainer](https://apptainer.org/)
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='50%', fig.align='right'}
+knitr::include_graphics("figures/SingularityLogo.png")
+```
+]
+
+Se puede almacenar todo el workflow, archivos, generando código reproducible y cooperativo.
+
+> Manual de uso de [Singularity](https://docs.sylabs.io/guides/3.5/user-guide/).
+
+]
+
+.pull-right[
+
+.pull-left[
+### Crear pipelines completos 🌀
+
+- [Nextflow](https://training.nextflow.io/es/) 
+- [Snakemake](https://snakemake.readthedocs.io/en/stable/tutorial/tutorial.html)
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='80%', fig.align='right'}
+knitr::include_graphics("figures/nf-core-logo.png")
+```
+] 
+
+.content-box-gray[
+Curso de Nextflow en los [VieRnes de Bioinformática (2024)](https://github.com/EveliaCoss/ViernesBioinfo2024#viernes-22-23-y-24-nextflow) con el Dr. Israel Aguilar.
+]
+
+]
+
+---
+
+## Repositorios digitales abiertos
+
+Contar con repositorios digitales de acceso **abierto** diseñado para **almacenar, compartir y preservar productos** de investigación científica.
+
+.panelset[
+.panel[.panel-name[Repositorios académicos y científicos]
+
+| Página web    | Descripción breve                                                             |
+|---------------|-------------------------------------------------------------------------------|
+| [Figshare](https://figshare.com/) | Ideal para compartir datasets, figuras, presentaciones y multimedia con DOI.       |
+| [bioRxiv](https://www.biorxiv.org/) / [medRxiv](https://www.medrxiv.org/)  | Preprints en biología y medicina, respectivamente.                       |
+
+]
+
+.panel[.panel-name[Repositorios de software y código]
+
+| Repositorio   |  Enfoque principal                                                            |
+|---------------|-------------------------------------------------------------------------------|
+| [GitHub](https://github.com/)        | Desarrollo colaborativo de software, documentación y automatización.          |
+| [GitLab](https://about.gitlab.com/gitlab-duo/agent-platform/)        | Similar a GitHub, con más control sobre privacidad y CI/CD integrado.         |
+| [Bitbucket](https://bitbucket.org/product/)     | Integración con Jira y herramientas ágiles, útil para equipos técnicos.       |
+| [Zenodo](https://zenodo.org/)      | Publicación de software, datasets y documentación con DOI; integración directa con GitHub para versionado y citación reproducible. Ideal para proyectos científicos y educativos.  |
+
+]
+]
+
+
+
+---
+
+class: inverse, center, middle
+
+`r fontawesome::fa("laptop-file", height = "3em")`
+# Zenodo
+
+---
+
+## Zenodo
+
+**Zenodo** es un repositorio de acceso abierto operado por [CERN (Organización Europea para la Investigación Nuclear)](https://www.home.cern/). 
+
+.pull-left[
+
+Permite que se depositen allí **artículos de investigación, datos, software, informes y otro tipo de objeto digital** relacionado con la investigación.
+
+> La ventaja frente a GitHub es que asigna un **Digital Object Identifier (DOI).**
+
+```{r, echo=FALSE, out.width='60%', fig.align='right'}
+knitr::include_graphics("figures/zenodo_logo.png")
+```
+
+]
+
+
+.pull-right[
+```{r, echo=FALSE, out.width='100%', fig.align='right'}
+knitr::include_graphics("figures/DOI.jpg")
+```
+]
+
+
+.left[.footnote[.black[
+Imagen tomada de: [The Turing Way Community, & Scriberia (2020)](http://doi.org/10.5281/zenodo.3695300)
+]]]
+
+---
+
+## 🔍 ¿Para qué sirve Zenodo?
+
+
+- **Publicar artículos, datasets, software y más:** Puedes subir desde papers y conjuntos de datos hasta scripts, presentaciones y materiales didácticos.
+- **Asignar DOI automáticamente:** Cada archivo recibe un identificador digital persistente (DOI), lo que facilita su citación y trazabilidad.
+- **Cumplir con políticas de ciencia abierta:** Ideal para proyectos financiados por organismos que exigen acceso abierto.
+- **Crear comunidades temáticas:** Puedes agrupar tus publicaciones en colecciones colaborativas.
+- **Versionado y licencias:** Permite subir nuevas versiones de un mismo trabajo y elegir licencias como CC BY 4.0.
+
+---
+
+## Zenodo en publicaciones
+
+Cada vez más revistas exigen que los autores incluyan **datos y/o código** como parte integral de sus publicaciones, promoviendo la transparencia y la reproducibilidad.
+
+Por ejemplo:
+
+- [**Frontiers**](https://helpcenter.frontiersin.org/s/article/What-do-I-need-to-disclose): Solicita que todos los datos relevantes para las conclusiones del manuscrito estén disponibles públicamente y citados adecuadamente, conforme a sus lineamientos editoriales.
+
+```{r, echo=FALSE, out.width='70%', fig.align='center'}
+knitr::include_graphics("figures/frontiers_data.png")
+```
+
+- [**PLOS ONE**](https://journals.plos.org/plosone/s/data-availability): Exige que los autores incluyan una sección específica que redirija al repositorio público donde los datos están accesibles, o bien que los datos estén incorporados directamente en el artículo.
+
+```{r, echo=FALSE, out.width='70%', fig.align='center'}
+knitr::include_graphics("figures/plosone_data.png")
+```
+
+---
+
+## Visualización de Zenodo (ejemplo)
+
+```{r, echo=FALSE, out.width='70%', fig.align='center'}
+knitr::include_graphics("figures/zenodo_versioning.png")
+```
+
+
+.left[.footnote[.black[
+Imagen tomada de: [Zenodo now supports DOI versioning!](https://blog.zenodo.org/2017/05/30/doi-versioning-launched/)
+]]]
+
+---
+
+## Ejemplo práctico: Paquete `palmerpenguins`
+
+Si estás desarrollando un paquete en R, puedes subir el **código, documentación, ejemplos y datasets a Zenodo.** Al vincularlo con GitHub, incluso puedes generar un DOI para cada release del repositorio.
+
+.pull-left[
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/palmerpenguins.png")
+```
+]
+
+.pull-right[
+- Paquete en CRAN: [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/articles/intro.html)
+- GitHub: [palmerpenguins](https://github.com/allisonhorst/palmerpenguins/)
+- Zenodo del paquete: [allisonhorst/palmerpenguins: v0.1.0](https://zenodo.org/records/3960218)
+- Zenodo de los datos: [datos de palmerpenguins](https://zenodo.org/records/14902740)
+
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/culmen_depth.png")
+```
+]
+
+---
+
+## Citar Zenodo
+
+Debes incluir un ejemplo de cómo citar tu material en el README o documentación. 
+
+```{r}
+citation("palmerpenguins")
+```
+
+---
+
+class: inverse, center, middle
+
+`r fontawesome::fa("github", height = "3em")`
+# Git y GitHub
+
+---
+
+## ¿Qué es Git?
+
+**Git** es un sistema de **control de versiones** distribuido (VCS-Version Control System. 
+
+.pull-left[
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/git_logo.png")
+```
+]
+
+.pull-right[
+- Permite registrar los cambios en archivos (especialmente código) a lo largo del tiempo, facilitando:
+  + Volver a versiones anteriores
+  + Comparar cambios entre versiones
+  + Trabajar en paralelo con otros sin perder trazabilidad
+  + Crear ramas para desarrollar nuevas funciones sin afectar el código principal
+] 
+
+Cada “snapshot” o confirmación (commit) es como una foto del estado del proyecto en ese momento.
+
+---
+
+## ¿Qué es GitHub?
+
+.pull-left[
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/github_logo.png")
+```
+]
+
+.pull-right[
+- **GitHub** es una plataforma en línea que aloja **repositorios Git**. Permite:
+  + Compartir proyectos públicamente o en privado
+  + Colaborar con otros mediante solicitudes de cambio (pull requests)
+  + Documentar, rastrear errores y gestionar versiones
+  + Integrar flujos de trabajo reproducibles y abiertos
+  + **Tener un respaldo de tu proyecto**
+] 
+
+---
+
+## Actividad individual: Regitrarse en GitHub
+
+.content-box-blue[
+1. Para usar GitHub hay que ingresar a la página [GitHub](https://github.com/)
+2. Dar click en **Registrarse**.
+3. Como alternativa, haz clic en **Continue with Google** para registrarte con el inicio de sesión de redes sociales.
+4. Sigue las indicaciones para crear tu cuenta personal.
+]
+
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/Github_inicio.png")
+```
+
+---
+
+class: inverse, center, middle
+
+`r fontawesome::fa("laptop-file", height = "3em")`
+# Comunidades bioinformáticas sin fronteras
+### Evelia Lorena Coss-Navarrete, Erika Viridiana Cruz Bonilla y Nelly Sélem Mojica
+#### Biotecnología en movimiento, 2025 
+#### <https://biotecmov.ibt.unam.mx/numeros/40/6.html>
+
+---
+
+
+```{r, echo=FALSE, out.width='60%', fig.align='center'}
+knitr::include_graphics("figures/bioinfo1.png")
+```
+
+.left[.footnote[.black[
+Imagen tomada de: [Comunidades bioinformáticas sin fronteras](https://biotecmov.ibt.unam.mx/numeros/40/6.html)
+]]]
+
+---
+
+## Organizaciones gratuitas de difusión
+
+.pull-left[
+
+```{r, echo=FALSE, out.width='100%', fig.align='center'}
+knitr::include_graphics("figures/bioinfo3.png")
+```
+]
+
+.pull-right[
+- [**ISCB-RSG-México**](https://rsg-mexico.iscbsc.org/): Grupo estudiantil, cursos gratuitos y journal club. 
+- [**The Carpentries**](https://carpentries.org/): Cursos gratuitos y capacitaciones de instructores.
+- [**ISCB Wikipedia - más allá del inglés**](https://en.wikipedia.org/wiki/Wikipedia:WikiProject_Molecular_Biology/Computational_Biology/14th_ISCB_Wikipedia_competition_entries): Mejorar la calidad y cantidad de información disponible en Wikipedia.
+- [**R-Ladies Morelia**](https://www.facebook.com/p/R-Ladies-Morelia-100093337606435/): Cursos gratuitos para promover la participación de mujeres y personas de géneros subrepresentados. 
+- [**El MUMAT**](https://mumat.matcuer.unam.mx/): Museo Virtual de Matemáticas.
+]
+
+.left[.footnote[.black[
+Imagen tomada de: [Comunidades bioinformáticas sin fronteras](https://biotecmov.ibt.unam.mx/numeros/40/6.html)
+]]]
+
+---
+
+## VieRnes de Bioinformática LIIGH-UNAM
+
+.pull-left[
+- Fundado en septiembre 2023
+- Organizadores: Dra. Evelia Coss y Dr. Israel Aguilar
+- **Impacto internacional** con participantes de países como: Argentina, Bolivia, Chile, Colombia, Costa Rica, El Salvador, Ecuador, Perú, Venezuela, Guatemala, España y Estados Unidos.
+
+Redes sociales: 
+
+- Página web: https://viernesbioinformatica.github.io/
+
+[`r fontawesome::fa("github", height = "2em")`](https://github.com/VieRnesBioinformatica) [`r fontawesome::fa("youtube", height = "2em")`](https://www.youtube.com/@viernesdebioinfoliigh)
+
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='80%', fig.align='center'}
+knitr::include_graphics("figures/ViernesBioinfo_logo.png")
+```
+]
+
+---
+
+## VieRnes de Bioinformática LIIGH-UNAM
+
+.pull-left[
+Material y grabaciones:
+
+- VieRnes de Bioinformática [Parte 0](https://github.com/EveliaCoss/ViernesBioinfo2023) - (22 sep - 9 dic, 2023) 
+- VieRnes de Bioinformática [Parte 1](https://github.com/EveliaCoss/ViernesBioinfo2024) - (2 feb - 2 de agosto, 2024) 
+- VieRnes de Bioinformática [Parte 2](https://github.com/EveliaCoss/ViernesBioinfo2024_parte2) - (7 sep - 6 de dic, 2024) 
+- VieRnes de Bioinformática [Parte 3](https://github.com/VieRnesBioinformatica/ViernesBioinfo2025_parte3) - (7 feb - 6 de junio, 2025) 
+- VieRnes de Bioinformática [Parte 4](https://github.com/VieRnesBioinformatica/ViernesBioinfo2025_parte4) - (5 sep - 9 de dic, 2025) 
+]
+
+.pull-right[
+```{r, echo=FALSE, out.width='80%', fig.align='center'}
+knitr::include_graphics("figures/ViernesBioinfo_logo.png")
+```
+]
+
+---
+
+class: inverse, center, middle
+
+`r fontawesome::fa("user", height = "3em")`
+## Proyectos en desarrollo
+### Búsqueda de estudiantes
+
+---
+
+## Proyectos
+
+> Evelia Coss `r fontawesome::fa("comment", height = "1em")`
+> ecossnav@gmail.com
+
+
+- *Análisis Integrativo de Datos en LupusRGMX* 
+  + Metadatos | Resonancias magnéticas | Modelos estadísticos | Salud Mental
+  + **WGS | RNA-seq | Single Omics**  
+
+- *Project JAGUAR: Descubriendo la diversidad oculta de las células inmunitarias en América Latina*
+  + Sistema inmune | LATAM | diversidad genética | Metadatos 
+  + **WGS | Single Omics**
+
+- *Visualización de datos a través de herramientas interactivas* 
+  + Desarrollo de una Shiny app y paquete en R (LupusRGMx y/o Proyecto JAGUAR)
+
+- *Genes de resistencia bacteriana (AMR) con CCM-UNAM*
+  + **Machine-Learning | WGS | metagenómica**
+  
+---
+
+class: center, middle
+
+`r fontawesome::fa("code", height = "3em")`
+# Muchas gracias por tu atención
+
+Respira y coméntame tus dudas. 
+
+```{r, echo=FALSE, out.width='20%', fig.align='right'}
+knitr::include_graphics("figures/cat.png")
+```
